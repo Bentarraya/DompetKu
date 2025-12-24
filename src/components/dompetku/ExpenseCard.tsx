@@ -54,7 +54,7 @@ export function ExpenseCard({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      amount: undefined,
+      amount: "" as any,
     },
   });
 

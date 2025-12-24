@@ -47,7 +47,7 @@ export function OtherIncomeCard({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      amount: undefined,
+      amount: "" as any,
     },
   });
 
