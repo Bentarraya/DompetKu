@@ -37,7 +37,7 @@ type ExpenseCardProps = {
   expenses: Expense[];
   addExpense: (type: "fixed" | "variable", expense: Omit<Expense, "id">) => void;
   removeExpense: (type: "fixed" | "variable", expenseId: string) => void;
-  salary: number;
+  salary: number; // Changed to totalIncome
   totalCategoryExpenses: number;
 };
 

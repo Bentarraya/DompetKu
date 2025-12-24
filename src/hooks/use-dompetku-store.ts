@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import type { FinanceData, Expense } from '@/types/dompetku';
+import type { FinanceData, Expense, OtherIncome } from '@/types/dompetku';
 
 const STORE_KEY = 'dompetku-v1';
 
@@ -9,6 +9,7 @@ const getInitialState = (): FinanceData => ({
   salary: 0,
   fixedExpenses: [],
   variableExpenses: [],
+  otherIncomes: [],
 });
 
 export function useDompetKuStore() {
@@ -20,7 +21,11 @@ export function useDompetKuStore() {
     try {
       const storedData = window.localStorage.getItem(STORE_KEY);
       if (storedData) {
-        setData(JSON.parse(storedData));
+        const parsedData = JSON.parse(storedData);
+        // Ensure otherIncomes is initialized if not present in old data
+        setData({ ...getInitialState(), ...parsedData });
+      } else {
+        setData(getInitialState());
       }
     } catch (error) {
       console.error("Failed to load data from local storage", error);
@@ -70,6 +75,23 @@ export function useDompetKuStore() {
       };
     });
   }, []);
+  
+  const addOtherIncome = useCallback((income: Omit<OtherIncome, 'id'>) => {
+    setData(prevData => {
+        const newIncome = { ...income, id: `${new Date().toISOString()}-${Math.random()}` };
+        return {
+            ...prevData,
+            otherIncomes: [...prevData.otherIncomes, newIncome]
+        };
+    });
+  }, []);
+
+  const removeOtherIncome = useCallback((incomeId: string) => {
+      setData(prevData => ({
+          ...prevData,
+          otherIncomes: prevData.otherIncomes.filter(i => i.id !== incomeId)
+      }));
+  }, []);
 
   const resetData = useCallback(() => {
     try {
@@ -86,6 +108,8 @@ export function useDompetKuStore() {
     setSalary,
     addExpense,
     removeExpense,
+    addOtherIncome,
+    removeOtherIncome,
     resetData,
   };
 }

@@ -6,31 +6,40 @@ import { AppHeader } from "@/components/dompetku/AppHeader";
 import { SummaryCards } from "@/components/dompetku/SummaryCards";
 import { SalaryCard } from "@/components/dompetku/SalaryCard";
 import { ExpenseCard } from "@/components/dompetku/ExpenseCard";
+import { OtherIncomeCard } from "@/components/dompetku/OtherIncomeCard";
 import { Loader2 } from "lucide-react";
 
 export default function DompetKuPage() {
   const {
     isLoaded,
     salary,
+    otherIncomes,
     fixedExpenses,
     variableExpenses,
     setSalary,
+    addOtherIncome,
+    removeOtherIncome,
     addExpense,
     removeExpense,
     resetData,
   } = useDompetKuStore();
 
-  const { totalExpenses, totalFixed, totalVariable, remainingBalance } = useMemo(() => {
+  const { totalIncome, totalExpenses, totalFixed, totalVariable, remainingBalance, totalOtherIncomes } = useMemo(() => {
     const fixed = fixedExpenses.reduce((sum, e) => sum + e.amount, 0);
     const variable = variableExpenses.reduce((sum, e) => sum + e.amount, 0);
-    const total = fixed + variable;
+    const totalExp = fixed + variable;
+    const totalOther = otherIncomes.reduce((sum, i) => sum + i.amount, 0);
+    const totalInc = salary + totalOther;
+
     return {
+      totalIncome: totalInc,
+      totalOtherIncomes: totalOther,
       totalFixed: fixed,
       totalVariable: variable,
-      totalExpenses: total,
-      remainingBalance: salary - total,
+      totalExpenses: totalExp,
+      remainingBalance: totalInc - totalExp,
     };
-  }, [salary, fixedExpenses, variableExpenses]);
+  }, [salary, otherIncomes, fixedExpenses, variableExpenses]);
 
   if (!isLoaded) {
     return (
@@ -49,7 +58,7 @@ export default function DompetKuPage() {
       <main className="container mx-auto max-w-4xl p-4 md:p-6 lg:p-8">
         <div className="space-y-6">
           <SummaryCards
-            salary={salary}
+            totalIncome={totalIncome}
             totalExpenses={totalExpenses}
             remainingBalance={remainingBalance}
           />
@@ -63,18 +72,24 @@ export default function DompetKuPage() {
                 expenses={fixedExpenses}
                 addExpense={addExpense}
                 removeExpense={removeExpense}
-                salary={salary}
+                salary={totalIncome}
                 totalCategoryExpenses={totalFixed}
               />
             </div>
             <div className="space-y-6">
+               <OtherIncomeCard
+                incomes={otherIncomes}
+                addIncome={addOtherIncome}
+                removeIncome={removeOtherIncome}
+                totalOtherIncomes={totalOtherIncomes}
+               />
                <ExpenseCard
                 title="Pengeluaran Variabel"
                 type="variable"
                 expenses={variableExpenses}
                 addExpense={addExpense}
                 removeExpense={removeExpense}
-                salary={salary}
+                salary={totalIncome}
                 totalCategoryExpenses={totalVariable}
               />
             </div>
