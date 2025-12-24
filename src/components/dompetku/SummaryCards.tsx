@@ -41,7 +41,7 @@ export function SummaryCards({
           <div
             className={cn(
               "text-2xl font-bold",
-              remainingBalance >= 0 ? "text-accent-foreground" : "text-destructive"
+              remainingBalance >= 0 ? "text-primary" : "text-destructive"
             )}
           >
             {formatCurrency(remainingBalance)}
